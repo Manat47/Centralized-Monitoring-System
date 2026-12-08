@@ -54,11 +54,10 @@ docker compose version
 ## 2. Clone โปรเจกต์
 
 ~~~bash
-git clone -b codex/metric-rule-warning-line https://github.com/Manat47/Centralized-Monitoring-System.git
+https://github.com/Manat47/Centralized-Monitoring-System.git
 cd Centralized-Monitoring-System
 ~~~
 
-ขณะนี้คู่มืออยู่ในกิ่ง `codex/metric-rule-warning-line` จึงระบุ `-b` เพื่อเลือกไฟล์ชุดเดียวกับคู่มือนี้ หากภายหลัง merge เข้า `main` แล้ว สามารถ clone `main` ได้ตามปกติ ถ้าเปิด SSH ใหม่ ให้ `cd` กลับมาที่โฟลเดอร์นี้ก่อนทำขั้นถัดไป
 
 ## 3. สร้างคอนฟิกทั้งหมด
 
