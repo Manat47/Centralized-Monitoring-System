@@ -144,6 +144,10 @@ Backend แต่ละบริการเป็นโปรเจกต์ Ne
 
 Host port ของ PostgreSQL แต่ละบริการและ Nginx กำหนดผ่าน `infrastructure/.env` พอร์ตของ backend ที่เปิดบน host ใน Compose เหมาะกับการพัฒนา ต้องจำกัดการเข้าถึงในการ deploy จริง
 
+## ติดตั้งใหม่บนเซิร์ฟเวอร์
+
+สำหรับการติดตั้งใหม่บน Amazon Linux 2023 ผ่าน Docker Compose และ HTTPS ให้ทำตาม [คู่มือติดตั้งทีละขั้น](docs/INSTALLATION.md) ซึ่งรวมการสร้างคอนฟิก, migration, TLS และการตรวจระบบหลังติดตั้ง
+
 ## สิ่งที่ต้องเตรียม
 
 - Node.js 22, npm, Docker Engine และ Docker Compose
