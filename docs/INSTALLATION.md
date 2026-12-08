@@ -1,6 +1,14 @@
 # ติดตั้ง Centralized Monitoring System ใหม่บน Amazon Linux 2023
 
-คู่มือนี้สำหรับผู้ที่ clone repository ลง EC2 เครื่องใหม่และต้องการเปิดระบบผ่าน HTTPS โดยใช้ `infrastructure/compose.yaml` ร่วมกับ `infrastructure/compose.prod.yaml` คำสั่งทั้งหมดใช้ Bash บน Amazon Linux 2023 และหลัง clone ให้รันจาก **โฟลเดอร์รากของ repository**
+คู่มือนี้พาติดตั้งระบบบน **EC2 เครื่องใหม่** ตั้งแต่เตรียมเครื่องจนล็อกอินผ่าน HTTPS ได้ คัดลอกคำสั่งทีละบล็อกตามลำดับ และรอให้แต่ละขั้นสำเร็จก่อนทำขั้นถัดไป คำสั่งใช้ Bash บน Amazon Linux 2023; หลัง clone ให้รันจาก **โฟลเดอร์รากของโปรเจกต์**
+
+| คำที่ใช้ในคู่มือ | หมายถึง |
+| --- | --- |
+| EC2 หรือ host | เครื่องเซิร์ฟเวอร์ที่รัน Docker |
+| container | บริการที่ Docker รันอยู่บน EC2 เช่น PostgreSQL และ Nginx |
+| `.env` | ไฟล์เก็บค่าตั้งต้นและรหัสผ่านของเครื่องนี้ |
+| migration | คำสั่งสร้าง/ปรับตารางฐานข้อมูลก่อนเปิดบริการ |
+| `cms` | ชื่อย่อชั่วคราวของคำสั่ง Docker Compose ในขั้นตอน 4; ไม่ใช่โปรแกรมที่ต้องติดตั้ง |
 
 > ตัวอย่างใช้โดเมน `centralized-monitoring.duckdns.org` ซึ่งเขียนไว้ใน Nginx ของโปรเจกต์ หากใช้โดเมนอื่นให้อ่านหัวข้อ [เปลี่ยนโดเมน](#เปลี่ยนโดเมน) ก่อนออกใบรับรอง
 
@@ -12,7 +20,7 @@
 - Gmail address และ App Password สำหรับส่งอีเมล: Notification Service ต้องมี `SMTP_USER` และ `SMTP_PASS` ตั้งแต่เริ่ม ไม่เช่นนั้นบริการจะเริ่มไม่ขึ้น
 - อีเมลที่จะใช้เป็นบัญชีแอดมินเริ่มต้น
 
-ทำขั้นตอน 1–8 ตามลำดับ โดยเฉพาะ **ออก TLS certificate ก่อนเริ่ม Nginx**
+ทำขั้นตอน 1–8 ตามลำดับ หากคำสั่งขึ้น error ให้หยุดที่ขั้นนั้นและดูหัวข้อแก้ปัญหาท้ายหน้า โดยเฉพาะ **ออก TLS certificate ก่อนเริ่ม Nginx**
 
 ## 1. ติดตั้งเครื่องมือบน EC2
 
@@ -46,15 +54,18 @@ docker compose version
 ## 2. Clone โปรเจกต์
 
 ~~~bash
-git clone https://github.com/Manat47/Centralized-Monitoring-System.git
+git clone -b codex/metric-rule-warning-line https://github.com/Manat47/Centralized-Monitoring-System.git
 cd Centralized-Monitoring-System
 ~~~
 
-ถ้าเปิด SSH ใหม่ ให้ `cd` กลับมาที่โฟลเดอร์นี้ก่อนทำขั้นถัดไป
+ขณะนี้คู่มืออยู่ในกิ่ง `codex/metric-rule-warning-line` จึงระบุ `-b` เพื่อเลือกไฟล์ชุดเดียวกับคู่มือนี้ หากภายหลัง merge เข้า `main` แล้ว สามารถ clone `main` ได้ตามปกติ ถ้าเปิด SSH ใหม่ ให้ `cd` กลับมาที่โฟลเดอร์นี้ก่อนทำขั้นถัดไป
 
 ## 3. สร้างคอนฟิกทั้งหมด
 
-บล็อกแรกสร้าง `infrastructure/.env` ให้ครบทุกฐานข้อมูล โดยสุ่มรหัสผ่านเป็นเลขฐานสิบหกซึ่งใช้ใน URL ได้โดยไม่ต้อง encode ตัวอย่างใช้ host port ไม่ซ้ำกันและ `NGINX_PORT=80`:
+เปิดหัวข้อด้านล่างแล้ว **คัดลอกทั้งบล็อกครั้งเดียว** คำสั่ง `cat ... EOF` คือการเขียนไฟล์ `infrastructure/.env`; `openssl rand` สุ่มรหัสผ่านให้เอง ไม่ต้องพิมพ์ค่าทีละตัว ใช้ host port ไม่ซ้ำกันและ `NGINX_PORT=80`
+
+<details>
+<summary>เปิดดูคำสั่งสร้างไฟล์ infrastructure/.env</summary>
 
 ~~~bash
 DOMAIN=centralized-monitoring.duckdns.org
@@ -105,7 +116,12 @@ LOG_INGEST_PUBLIC_URL=
 EOF
 ~~~
 
-บล็อกที่สองสร้าง service `.env` ทั้งเจ็ดไฟล์ที่ Compose อ่าน ตั้ง JWT ของ Auth และ Gateway ให้ตรงกัน และสร้าง `DATABASE_URL` สำหรับ migration จาก host คำสั่งจะถามอีเมลแอดมินกับ Gmail credential; ไม่แสดง App Password ขณะพิมพ์
+</details>
+
+เปิดหัวข้อถัดไปแล้วคัดลอกทั้งบล็อก คำสั่งนี้สร้างไฟล์ของบริการทั้งเจ็ด ตั้ง JWT ให้ตรงกัน และถามอีเมลแอดมินกับ Gmail App Password; รหัสผ่านจะไม่แสดงขณะพิมพ์ ต้องทำ **หลัง** บล็อกแรก
+
+<details>
+<summary>เปิดดูคำสั่งสร้างไฟล์ .env ของบริการ</summary>
 
 ~~~bash
 . infrastructure/.env
@@ -151,28 +167,59 @@ chmod 600 infrastructure/.env services/*/.env
 unset JWT_SECRET SMTP_PASS ADMIN_PASSWORD
 ~~~
 
+</details>
+
 เก็บรหัสผ่านแอดมินจาก `services/auth-service/.env` ไว้ในที่ปลอดภัย หากต้องดูเฉพาะอีเมลและรหัสผ่านบนเครื่อง:
 
 ~~~bash
 grep -E '^INITIAL_ADMIN_(EMAIL|PASSWORD)=' services/auth-service/.env
 ~~~
 
+ไฟล์ที่ควรมีหลังขั้นตอนนี้คือ `infrastructure/.env` และ `services/*/.env` ทั้งเจ็ดไฟล์ หากขาดไฟล์ใดให้กลับไปทำบล็อกที่สองก่อนเริ่มระบบ
+
 อย่า commit หรือส่งไฟล์ `.env` หรือภาพหน้าจอที่เห็นรหัสผ่านให้ผู้อื่น ค่า `DATABASE_URL` ใน service `.env` ชี้ `127.0.0.1` และ **host port** สำหรับรัน migration บน EC2; เมื่อเริ่ม container Compose จะกำหนดทับให้ใช้ชื่อ DB container กับพอร์ต 5432 ภายใน ค่า `DASHBOARD_PUBLIC_URL` ใน `infrastructure/.env` จะถูกส่งไปยัง Auth, Gateway และ Notification
 
 ## 4. ตรวจคอนฟิกและเริ่มเฉพาะบริการข้อมูล
 
+เพื่อไม่ต้องพิมพ์ชื่อไฟล์ Compose สองไฟล์ซ้ำทุกครั้ง ให้สร้างคำสั่งย่อ `cms` **ครั้งเดียวใน SSH session นี้** เครื่องหมาย `\` หมายถึงคำสั่งเดียวที่เขียนต่อในบรรทัดถัดไป ถ้าออกจาก SSH แล้วกลับมาใหม่ ให้รันบล็อกนี้อีกครั้งก่อนใช้ `cms`
+
 ~~~bash
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml config --quiet
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml up -d asset-db monitoring-db alerting-db auth-db notification-db security-report-db log-db influxdb rabbitmq redis
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml ps
+cms() {
+  docker compose \
+    --env-file infrastructure/.env \
+    -f infrastructure/compose.yaml \
+    -f infrastructure/compose.prod.yaml \
+    --profile proxy "$@"
+}
+~~~
+
+**4.1 ตรวจคอนฟิก** — พิมพ์คำสั่งนี้ก่อน หากสำเร็จจะไม่มีข้อความและกลับสู่ prompt:
+
+~~~bash
+cms config --quiet
+~~~
+
+**4.2 เปิดบริการข้อมูล** — คัดลอกทั้งบล็อกนี้ เมื่อสำเร็จ Docker จะแสดงชื่อ container ที่เริ่ม:
+
+~~~bash
+cms up -d \
+  asset-db monitoring-db alerting-db auth-db \
+  notification-db security-report-db log-db \
+  influxdb rabbitmq redis
+~~~
+
+**4.3 ตรวจสถานะ** — รอให้ PostgreSQL, RabbitMQ และ Redis แสดง `healthy`; InfluxDB ไม่มี healthcheck ใน Compose จึงตรวจด้วย URL ของมัน:
+
+~~~bash
+cms ps
 curl -fsS http://127.0.0.1:8086/health
 ~~~
 
-PostgreSQL, RabbitMQ และ Redis ที่มี healthcheck ควรแสดง `healthy`; InfluxDB ไม่มี healthcheck ใน Compose นี้จึงตรวจแยกด้วย `curl` อย่าสั่ง `docker compose up -d` โดยไม่มีรายชื่อบริการ ณ ขั้นนี้ เพราะจะเริ่ม backend ก่อน migration หากบริการข้อมูลไม่พร้อมให้ดู `docker compose ... logs <service>` ก่อนทำต่อ
+คำสั่ง `curl` ควรแสดงสถานะ InfluxDB เป็น JSON อย่าสั่ง `cms up -d` โดยไม่มีรายชื่อบริการ ณ ขั้นนี้ เพราะจะเริ่ม backend ก่อน migration หากบริการข้อมูลไม่พร้อมให้ดู `cms logs <ชื่อบริการ>` ก่อนทำต่อ
 
 ## 5. รัน migration ของฐานข้อมูลใหม่
 
-บริการหกตัวใช้ Drizzle migration จาก host เพราะ production image ไม่มี `drizzle-kit` คำสั่งหยุดทันทีหากตัวใดล้มเหลว:
+บล็อกนี้ทำงานซ้ำกับบริการหกตัว: `npm-22 ci` ติดตั้งเครื่องมือของบริการนั้น และ `db:migrate` สร้าง/ปรับตารางฐานข้อมูล หากตัวใดล้มเหลว คำสั่งจะหยุดทันที อย่าข้ามไปขั้นตอน 6:
 
 ~~~bash
 for service in asset-management-service monitoring-service alerting-service auth-service notification-service security_report-service; do
@@ -194,18 +241,20 @@ sudo test -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
 sudo test -f "/etc/letsencrypt/live/$DOMAIN/privkey.pem"
 ~~~
 
-Certbot อาจถามอีเมลและการยอมรับเงื่อนไข ให้ทำตามหน้าจอ หากออกใบรับรองไม่ได้ให้ตรวจ DNS, Security Group และ process ที่อาจจับพอร์ต 80
+Certbot อาจถามอีเมลและการยอมรับเงื่อนไข ให้ทำตามหน้าจอ คำสั่ง `test -f` สองบรรทัดถัดมาจะเงียบเมื่อพบไฟล์ใบรับรอง หากออกใบรับรองไม่ได้ให้ตรวจ DNS, Security Group และ process ที่อาจจับพอร์ต 80
 
 ## 7. เริ่ม Production stack และสร้างแอดมิน
 
-ใช้ Compose **สองไฟล์** ทุกครั้งที่จัดการ stack นี้ เพราะ `compose.prod.yaml` เพิ่ม HTTPS และตั้ง Auth เป็น production:
+คำสั่ง `cms` ที่สร้างในขั้นตอน 4 รวม Compose สองไฟล์และเปิด proxy ไว้แล้ว `up -d --build` สร้าง image และเปิดบริการ; `ps` แสดงสถานะ; `exec` สั่งงานใน container ที่รันอยู่:
 
 ~~~bash
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml --profile proxy up -d --build
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml --profile proxy ps
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml --profile proxy exec nginx nginx -t
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml exec auth-service npm run db:bootstrap-admin
+cms up -d --build
+cms ps
+cms exec nginx nginx -t
+cms exec auth-service npm run db:bootstrap-admin
 ~~~
+
+ผลที่ควรเห็น: `cms ps` แสดง Nginx, Dashboard, Gateway และบริการหลักเป็น `running`; `nginx -t` แจ้งว่า config ถูกต้อง; คำสั่งสร้างแอดมินแจ้งว่าสร้างสำเร็จหรือมีบัญชีนี้อยู่แล้ว
 
 ค่า `INITIAL_ADMIN_*` ต้องอยู่ใน `services/auth-service/.env` **ก่อน** คำสั่ง `up` การแก้ `.env` หลังสร้าง container แล้วไม่เปลี่ยน environment ใน container เดิม สคริปต์ bootstrap จะข้ามอีเมลที่มีบัญชีอยู่แล้ว
 
@@ -224,7 +273,21 @@ HTTP ควร redirect ไป HTTPS; `/health` ยืนยันเพีย�
 
 ## เปลี่ยนโดเมน
 
-ก่อนขั้นตอน 3 และ 6 ให้ใช้โดเมนของคุณแทนค่า `DOMAIN` และแก้ **ทั้งสอง** `server_name` รวมทั้ง `ssl_certificate` และ `ssl_certificate_key` ใน `infrastructure/nginx/nginx.prod.conf` ให้ตรงกับชื่อโดเมนเดียวกัน ค่า `DASHBOARD_PUBLIC_URL` ใน `infrastructure/.env` ต้องเป็น `https://<โดเมนเดียวกัน>` หากแก้หลังสร้าง container ให้สั่ง `up -d --force-recreate` พร้อมไฟล์ Compose ทั้งสอง
+ก่อนขั้นตอน 3 และ 6 ให้ใช้โดเมนของคุณแทนค่า `DOMAIN` และแก้ **ทั้งสอง** `server_name` รวมทั้ง `ssl_certificate` และ `ssl_certificate_key` ใน `infrastructure/nginx/nginx.prod.conf` ให้ตรงกับชื่อโดเมนเดียวกัน ค่า `DASHBOARD_PUBLIC_URL` ใน `infrastructure/.env` ต้องเป็น `https://<โดเมนเดียวกัน>` หากแก้หลังสร้าง container ให้รันบล็อกสร้าง `cms` อีกครั้ง แล้วสั่ง `cms up -d --force-recreate`
+
+## คำสั่งที่อาจไม่คุ้น
+
+| คำสั่ง | ใช้ทำอะไรในหน้านี้ |
+| --- | --- |
+| `sudo` | ทำคำสั่งด้วยสิทธิ์ผู้ดูแล EC2 |
+| `dnf install` | ติดตั้งโปรแกรมบน Amazon Linux |
+| `cat > ... <<EOF` | สร้างไฟล์คอนฟิกจากข้อความในบล็อกคำสั่ง |
+| `openssl rand` | สุ่มรหัสผ่านและ secret โดยไม่ใช้ค่าเดาง่าย |
+| `cms up -d` | เปิด container ที่ระบุไว้และปล่อยให้ทำงานเบื้องหลัง |
+| `cms ps` | ดูว่าบริการกำลังรันและมี healthcheck ผ่านหรือไม่ |
+| `cms exec` | รันคำสั่งภายใน container ที่กำลังทำงาน |
+| `curl` | ส่ง HTTP request เพื่อตรวจว่า URL ตอบได้ |
+| `npm-22 ci` | ติดตั้ง dependencies ตาม lockfile ก่อน migration |
 
 ## แก้ปัญหาที่พบบ่อย
 
@@ -240,19 +303,19 @@ HTTP ควร redirect ไป HTTPS; `/health` ยืนยันเพีย�
 ตัวอย่างดู logs:
 
 ~~~bash
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml --profile proxy logs --tail=100 nginx auth-service api-gateway notification-service
+cms logs --tail=100 nginx auth-service api-gateway notification-service
 ~~~
 
 ## หลังติดตั้ง
 
 - Compose ใช้ named volumes สำหรับ PostgreSQL, InfluxDB, RabbitMQ, Redis และไฟล์รายงาน จัดรอบ backup ก่อนอัปเดตหรือลบเครื่อง
-- `docker compose down` หยุด stack โดยเก็บ volumes; **อย่าเติม `-v`** หากยังต้องใช้ข้อมูลเดิม
+- `cms down` หยุด stack โดยเก็บ volumes; **อย่าเติม `-v`** หากยังต้องใช้ข้อมูลเดิม
 - ใบรับรองที่ออกด้วย `--standalone` ต้องใช้พอร์ต 80 อีกครั้งเมื่อ renew ขณะที่ Nginx จับพอร์ตนี้อยู่ จัดช่วงหยุดบริการเพื่อต่ออายุ:
 
 ~~~bash
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml --profile proxy stop nginx
+cms stop nginx
 sudo certbot renew
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml -f infrastructure/compose.prod.yaml --profile proxy start nginx
+cms start nginx
 sudo certbot certificates
 ~~~
 
