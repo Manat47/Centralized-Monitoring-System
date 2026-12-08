@@ -54,11 +54,10 @@ docker compose version
 ## 2. Clone โปรเจกต์
 
 ~~~bash
-git clone -b codex/metric-rule-warning-line https://github.com/Manat47/Centralized-Monitoring-System.git
+git clone https://github.com/Manat47/Centralized-Monitoring-System.git
 cd Centralized-Monitoring-System
 ~~~
 
-ขณะนี้คู่มืออยู่ในกิ่ง `codex/metric-rule-warning-line` จึงระบุ `-b` เพื่อเลือกไฟล์ชุดเดียวกับคู่มือนี้ หากภายหลัง merge เข้า `main` แล้ว สามารถ clone `main` ได้ตามปกติ ถ้าเปิด SSH ใหม่ ให้ `cd` กลับมาที่โฟลเดอร์นี้ก่อนทำขั้นถัดไป
 
 ## 3. สร้างคอนฟิกทั้งหมด
 
@@ -177,7 +176,7 @@ grep -E '^INITIAL_ADMIN_(EMAIL|PASSWORD)=' services/auth-service/.env
 
 ไฟล์ที่ควรมีหลังขั้นตอนนี้คือ `infrastructure/.env` และ `services/*/.env` ทั้งเจ็ดไฟล์ หากขาดไฟล์ใดให้กลับไปทำบล็อกที่สองก่อนเริ่มระบบ
 
-อย่า commit หรือส่งไฟล์ `.env` หรือภาพหน้าจอที่เห็นรหัสผ่านให้ผู้อื่น ค่า `DATABASE_URL` ใน service `.env` ชี้ `127.0.0.1` และ **host port** สำหรับรัน migration บน EC2; เมื่อเริ่ม container Compose จะกำหนดทับให้ใช้ชื่อ DB container กับพอร์ต 5432 ภายใน ค่า `DASHBOARD_PUBLIC_URL` ใน `infrastructure/.env` จะถูกส่งไปยัง Auth, Gateway และ Notification
+ค่า `DATABASE_URL` ใน service `.env` ชี้ `127.0.0.1` และ **host port** สำหรับรัน migration บน EC2; เมื่อเริ่ม container Compose จะกำหนดทับให้ใช้ชื่อ DB container กับพอร์ต 5432 ภายใน ค่า `DASHBOARD_PUBLIC_URL` ใน `infrastructure/.env` จะถูกส่งไปยัง Auth, Gateway และ Notification
 
 ## 4. ตรวจคอนฟิกและเริ่มเฉพาะบริการข้อมูล
 
