@@ -1,4 +1,6 @@
 # Web Dashboard
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 เว็บสำหรับดูสถานะระบบ จัดการ Asset, Monitoring Target, Health Check, Rules, Alerts, Projects, Log Explorer, Notification Settings, Users, Audit Logs และ Reports เขียนด้วย Next.js App Router ดูภาพรวมระบบและวิธีเริ่มทั้ง stack ใน [README หลัก](../../README.md)
 

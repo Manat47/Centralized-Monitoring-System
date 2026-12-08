@@ -1,4 +1,6 @@
 # Asset Management Service
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 บริการนี้ดูแลทะเบียน Asset และวงจรชีวิตของ Asset ซึ่งเป็นตัวตนอ้างอิงร่วมกันระหว่าง Monitoring Targets, Health Checks, Metric Rules, Alerts, Audit Logs และ Reports ดูภาพรวมระบบใน [README หลัก](../../README.md)
 

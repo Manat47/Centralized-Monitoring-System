@@ -1,4 +1,6 @@
 # Log Service
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 บริการนี้รับ JSON records ที่ระบบภายนอกส่งมา เติมข้อมูลกำกับจากฝั่งเซิร์ฟเวอร์ และเปิด Log & Event Explorer แยกตามโปรเจกต์ นอกจากนี้ยังวัดคำขอที่เข้ามายัง Log API ของตัวเอง ข้อมูลสองส่วนนี้มีที่มาต่างกัน: การรับ record ชื่อ `auth.login` ไม่ได้ยืนยันว่ามีการ Login เกิดขึ้นจริงในแอปของลูกค้า ดูภาพรวมระบบใน [README หลัก](../../README.md)
 
@@ -21,7 +23,9 @@ npm run start:dev
 
 ตรวจงานด้วย `npm test -- --runInBand` และ `npm run build` บริการนี้ไม่มีสคริปต์ `test:e2e` ใน `package.json`
 
-**ข้อมูลเดิม:** Migrations `003_generic_log_records.sql` และ `004_ingestion_batch_status.sql` เพิ่ม Record และ Batch Tracking Batch ที่รับก่อนมีการติดตามสถานะจะถูกระบุเป็น `UNKNOWN` เพราะย้อนสร้างประวัติการประมวลผลไม่ได้ การเปลี่ยนนี้ไม่ลบ Activity Tables หรือ Raw Influx Bucket เดิม และไม่ได้คัดลอกข้อมูลเก่าเข้ามา Explorer ใหม่โดยอัตโนมัติ Activity projection เดิมไม่มี payload ต้นฉบับ และ series เดิมใน InfluxDB ก็สร้าง payload กลับมาไม่ได้ ควรวางแผน backfill แยกต่างหากก่อนลบตารางหรือ bucket เดิม การแก้เอกสารนี้ไม่ได้รัน migration หรือ backfill
+## อัปเกรดข้อมูลเดิม
+
+**ข้อมูลเดิม:** Migrations `003_generic_log_records.sql` และ `004_ingestion_batch_status.sql` เพิ่ม Record และ Batch Tracking Batch ที่รับก่อนมีการติดตามสถานะจะถูกระบุเป็น `UNKNOWN` เพราะย้อนสร้างประวัติการประมวลผลไม่ได้ การเปลี่ยนนี้ไม่ลบ Activity Tables หรือ Raw Influx Bucket เดิม และไม่ได้คัดลอกข้อมูลเก่าเข้ามา Explorer ใหม่โดยอัตโนมัติ Activity projection เดิมไม่มี payload ต้นฉบับ และ series เดิมใน InfluxDB ก็สร้าง payload กลับมาไม่ได้ ควรวางแผน backfill แยกต่างหากก่อนลบตารางหรือ bucket เดิม
 
 ## ส่ง Record
 

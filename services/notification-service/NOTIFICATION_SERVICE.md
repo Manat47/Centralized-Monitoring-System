@@ -1,4 +1,6 @@
 # Notification Service
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 บริการนี้รับ Notification events และส่ง Email, LINE, Slack หรือ Webhook ตามปลายทางที่ตั้งไว้ รวมทั้งส่งอีเมลคำเชิญผู้ใช้ ดูภาพรวมระบบใน [README หลัก](../../README.md)
 
@@ -51,6 +53,8 @@
 | `SMTP_USER` | บัญชี Email ผู้ส่ง |
 | `SMTP_PASS` | App password หรือ SMTP credential |
 | `DASHBOARD_PUBLIC_URL` | Public origin ของ Dashboard สำหรับลิงก์ Log Finding |
+
+โค้ดปัจจุบันใช้ Nodemailer แบบ Gmail และตรวจ `SMTP_USER`/`SMTP_PASS` ตอนเริ่มบริการ หากขาดค่าใด Notification Service จะเริ่มไม่ขึ้น ช่องทาง Slack, LINE และ Webhook ตั้งค่าปลายทางภายหลังได้ แต่ไม่ได้แทนค่าของ Gmail SMTP ที่ต้องใช้ตอนเริ่ม
 
 ## พัฒนาและตรวจงาน
 

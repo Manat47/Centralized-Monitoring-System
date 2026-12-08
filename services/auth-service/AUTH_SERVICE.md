@@ -1,4 +1,6 @@
 # Auth Service
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 บริการนี้ดูแลผู้ใช้ Credentials, Refresh Sessions, Invitations และ Role ของระบบ Centralized Monitoring ดูภาพรวมระบบใน [README หลัก](../../README.md)
 
@@ -67,4 +69,4 @@ npm run test:e2e
 npm run build
 ```
 
-Repository ยังไม่มีการ seed บัญชี `ADMIN` เริ่มต้น ฐานข้อมูลใหม่ต้องเตรียมผู้ดูแลคนแรกอย่างชัดเจน
+Repository ไม่ seed บัญชี `ADMIN` อัตโนมัติ หลัง migration ให้กำหนด `INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` และ `INITIAL_ADMIN_DISPLAY_NAME` ใน `services/auth-service/.env` แล้วรัน `docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml exec auth-service npm run db:bootstrap-admin` จากโฟลเดอร์รากเมื่อ Compose เริ่มแล้ว หากรันบริการนอก Docker ต้อง `npm run build` ก่อน `npm run db:bootstrap-admin` เพราะสคริปต์ใช้ไฟล์ใน `dist/`

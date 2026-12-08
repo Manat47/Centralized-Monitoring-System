@@ -10,7 +10,7 @@
 
 เมื่อ RabbitMQ รับ batch แล้ว API ตอบ `202` จากนั้น worker ของ `log-service` จึงบันทึก raw log ลง PostgreSQL ใน `log-db` ส่วน InfluxDB เก็บ **ข้อมูลสรุป log metrics รายหนึ่งนาที** ไม่ได้เก็บ raw log ชุดใหม่ การตอบ `202` จึงยังไม่ยืนยันว่าบันทึกสำเร็จ สามารถตรวจ `GET /api/ingest/logs/receipts/<batchId>` ด้วย token เดิมเพื่อดูสถานะ `QUEUED`, `STORED` หรือ `FAILED`
 
-การจัดการโปรเจกต์และ token ปรากฏใน Audit Logs แต่ log ที่ลูกค้าส่งเข้ามาไม่ใช่ Audit Log ของระบบ ดูรูปแบบ payload, ข้อจำกัด และตัวอย่างคำขอเพิ่มเติมใน [คู่มือ Log Service](services/log-service/README.md)
+การจัดการโปรเจกต์และ token ปรากฏใน Audit Logs แต่ log ที่ลูกค้าส่งเข้ามาไม่ใช่ Audit Log ของระบบ ดูรูปแบบ payload, ข้อจำกัด และตัวอย่างคำขอเพิ่มเติมใน [คู่มือ Log Service](services/log-service/LOG_SERVICE.md)
 
 ตัวอย่าง PowerShell, cURL และ Node.js ในหน้าโปรเจกต์ใช้ host ของหน้าเว็บที่เปิดอยู่โดยอัตโนมัติ หากต้องการใช้ public origin อื่น สามารถตั้ง `LOG_INGEST_PUBLIC_URL` เป็นค่า override ได้
 
@@ -37,7 +37,7 @@ Browser → Web Dashboard → API Gateway → Backend services
                                          └─ Alerting → Notification → Email / Slack / LINE / Webhook
 ```
 
-`log-service` ใช้ PostgreSQL สำหรับโปรเจกต์ token receipts records rules และ findings ใช้ Redis สำหรับ cache/rate limit และใช้ InfluxDB เฉพาะข้อมูลสรุป log metrics ดูข้อจำกัดของการค้นหาและ rule ใน README ของบริการ ไม่ควรตีความว่า JSON ทุกระดับค้นหาได้
+`log-service` ใช้ PostgreSQL สำหรับโปรเจกต์ token receipts records rules และ findings ใช้ Redis สำหรับ cache/rate limit และใช้ InfluxDB เฉพาะข้อมูลสรุป log metrics ดูข้อจำกัดของการค้นหาและ rule ในคู่มือของบริการ ไม่ควรตีความว่า JSON ทุกระดับค้นหาได้
 
 ## ลำดับการใช้งานหลัก
 
@@ -113,9 +113,9 @@ Centralized-Monitoring-System/
 └── README.md
 ```
 
-Backend แต่ละบริการเป็นโปรเจกต์ NestJS แยกกัน และมี README ของตนเอง โครงสร้างภายใน `src/` ต่างกันตามหน้าที่ ควรเปิดดูโค้ดและ README ของบริการนั้นก่อนแก้ API หรือฐานข้อมูล
+Backend แต่ละบริการเป็นโปรเจกต์ NestJS แยกกัน และมีคู่มือเฉพาะ โครงสร้างภายใน `src/` ต่างกันตามหน้าที่ ควรเปิดดูโค้ดและ คู่มือของบริการนั้นก่อนแก้ API หรือฐานข้อมูล
 
-คู่มือรายส่วน: [Web Dashboard](apps/web-dashboard/README.md), [API Gateway](services/api-gateway/README.md), [Asset](services/asset-management-service/README.md), [Monitoring](services/monitoring-service/README.md), [Alerting](services/alerting-service/README.md), [Notification](services/notification-service/README.md), [Auth](services/auth-service/README.md), [Security and Report](services/security_report-service/README.md) และ [Log Service](services/log-service/README.md)
+คู่มือรายส่วน: [Web Dashboard](apps/web-dashboard/WEB_DASHBOARD.md), [API Gateway](services/api-gateway/API_GATEWAY.md), [Asset](services/asset-management-service/ASSET_MANAGEMENT_SERVICE.md), [Monitoring](services/monitoring-service/MONITORING_SERVICE.md), [Alerting](services/alerting-service/ALERTING_SERVICE.md), [Notification](services/notification-service/NOTIFICATION_SERVICE.md), [Auth](services/auth-service/AUTH_SERVICE.md), [Security and Report](services/security_report-service/SECURITY_REPORT_SERVICE.md) และ [Log Service](services/log-service/LOG_SERVICE.md)
 
 ## เทคโนโลยีที่ใช้
 
@@ -144,132 +144,11 @@ Backend แต่ละบริการเป็นโปรเจกต์ Ne
 
 Host port ของ PostgreSQL แต่ละบริการและ Nginx กำหนดผ่าน `infrastructure/.env` พอร์ตของ backend ที่เปิดบน host ใน Compose เหมาะกับการพัฒนา ต้องจำกัดการเข้าถึงในการ deploy จริง
 
-## ติดตั้งใหม่บนเซิร์ฟเวอร์
+## เริ่มใช้งาน
 
-สำหรับการติดตั้งใหม่บน Amazon Linux 2023 ผ่าน Docker Compose และ HTTPS ให้ทำตาม [คู่มือติดตั้งทีละขั้น](docs/INSTALLATION.md) ซึ่งรวมการสร้างคอนฟิก, migration, TLS และการตรวจระบบหลังติดตั้ง
-
-## สิ่งที่ต้องเตรียม
-
-- Node.js 22, npm, Docker Engine และ Docker Compose
-- LibreOffice เมื่อรัน `security_report-service` นอก Docker
-- การตั้งค่า SMTP หรือ provider ที่จะใช้ทดสอบการส่งแจ้งเตือน
-- Linux server หรือ VM ที่ติดตั้ง Node Exporter และเปิดทางให้ Monitoring Service เข้าถึงได้ เมื่อต้องทดสอบ Server Monitoring
-
-ตัวอย่างคำสั่งด้านล่างใช้ PowerShell บน Windows จึงเรียก `npm.cmd`; บน Linux/macOS ใช้ `npm` แทน
-
-## การตั้งค่า
-
-ไฟล์ที่มีรหัสผ่านและ token จริงไม่ควร commit ขึ้น Git:
-
-| ไฟล์ | ตัวแปรสำคัญ |
-| --- | --- |
-| `infrastructure/.env` | กลุ่ม `*_DB_*` ของฐานข้อมูลทุกบริการ, InfluxDB, RabbitMQ, `INTERNAL_SERVICE_SECRET` และ public URLs |
-| `services/api-gateway/.env` | JWT secret และค่า Gateway ที่ไม่ได้กำหนดทับใน Compose |
-| `services/auth-service/.env` | JWT secret, อายุ token และค่า Auth อื่น ๆ |
-| `services/monitoring-service/.env` | ค่า Monitoring ที่ไม่ได้กำหนดทับใน Compose |
-| `services/alerting-service/.env` | ค่า Alerting ที่ไม่ได้กำหนดทับใน Compose |
-| `services/notification-service/.env` | SMTP และค่า provider ของช่องทางแจ้งเตือน |
-| `services/security_report-service/.env` | ค่าการสร้างรายงานที่ไม่ได้กำหนดทับใน Compose |
-| `services/asset-management-service/.env` | ค่า Asset Service ที่ไม่ได้กำหนดทับใน Compose |
-| `apps/web-dashboard/.env.local` | ค่าเว็บเมื่อรัน Next.js จากเครื่อง เช่น URL ของ API Gateway |
-
-ใช้ [`infrastructure/.env.example`](infrastructure/.env.example) เป็นต้นแบบ แล้วเติมตัวแปรที่ `compose.yaml` ใช้ให้ครบ รวมถึงกลุ่ม `MONITORING_DB_*`, `ALERTING_DB_*`, `AUTH_DB_*`, `NOTIFICATION_DB_*` และ `SECURITY_REPORT_DB_*` ซึ่งตัวอย่างไฟล์ไม่ได้ให้ครบทั้งหมด ค่า `JWT_ACCESS_SECRET` ของ Auth Service และ API Gateway ต้องตรงกัน
-
-`DASHBOARD_PUBLIC_URL` ใช้กับลิงก์และการตั้งค่าของบริการอื่น ส่วน `LOG_INGEST_PUBLIC_URL` เป็นค่า **ทางเลือก** สำหรับตัวอย่างส่ง log ในหน้าโปรเจกต์ หากไม่กำหนด หน้าเว็บจะใช้ origin ปัจจุบันโดยอัตโนมัติ
-
-ตรวจการประกอบค่า Compose ก่อนเริ่ม:
-
-```powershell
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml config --quiet
-```
-
-## รันในเครื่อง
-
-### 1. เริ่ม Data Services
-
-จากโฟลเดอร์หลักของโปรเจกต์:
-
-```powershell
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml up -d `
-  asset-db monitoring-db alerting-db auth-db notification-db security-report-db log-db `
-  influxdb rabbitmq redis
-```
-
-### 2. ติดตั้ง Dependencies และรัน Migrations
-
-บริการที่ใช้ PostgreSQL มี migrations ของตนเอง บนฐานข้อมูลใหม่ให้กำหนด `DATABASE_URL` ใน `.env` ของแต่ละบริการให้ชี้ไปยัง host port ของฐานข้อมูลนั้น แล้วรัน:
-
-```powershell
-$services = @(
-  "asset-management-service",
-  "monitoring-service",
-  "alerting-service",
-  "auth-service",
-  "notification-service",
-  "security_report-service"
-)
-foreach ($service in $services) {
-  npm.cmd --prefix "services/$service" ci
-  npm.cmd --prefix "services/$service" run db:migrate
-}
-```
-
-`log-service` ใช้ SQL migration และรัน `db:migrate` ตอน container เริ่มทำงาน บริการอื่นในรายการนี้ไม่ได้รัน Drizzle migration อัตโนมัติใน production container
-
-### 3. เริ่ม Backend และ Web Dashboard
-
-```powershell
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml up -d --build
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml ps
-```
-
-ทดสอบ API Gateway ได้ที่ `http://localhost:3005/api/metrics` และเปิดเว็บที่ [http://localhost:3010](http://localhost:3010) Repository ไม่ได้ seed บัญชี ADMIN เริ่มต้นไว้
-
-### 4. รัน Dashboard แบบ Development จากเครื่อง (ทางเลือก)
-
-Compose เริ่ม `web-dashboard` ที่พอร์ต `3010` อยู่แล้ว หากจะใช้ Next.js dev server ให้หยุด container เว็บก่อน:
-
-```powershell
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml stop web-dashboard
-npm.cmd --prefix apps/web-dashboard ci
-npm.cmd --prefix apps/web-dashboard run dev
-```
-
-### 5. ดู Logs หรือหยุด Stack
-
-```powershell
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml logs -f
-docker compose --env-file infrastructure/.env -f infrastructure/compose.yaml down
-```
-
-อย่าเติม `-v` ใน `down` หากยังต้องเก็บ PostgreSQL, InfluxDB, RabbitMQ และ report volumes
-
-## เชื่อมต่อ Linux Server
-
-ติดตั้ง Prometheus Node Exporter บนเครื่องปลายทาง:
-
-```bash
-sudo apt update
-sudo apt install prometheus-node-exporter -y
-sudo systemctl enable prometheus-node-exporter
-sudo systemctl restart prometheus-node-exporter
-systemctl status prometheus-node-exporter
-curl http://localhost:9100/metrics
-```
-
-อนุญาต TCP `9100` เฉพาะเครื่องหรือเครือข่ายที่ Monitoring Service ใช้งาน ตัวอย่าง UFW:
-
-```bash
-sudo ufw allow from MONITORING_SERVER_IP to any port 9100 proto tcp
-```
-
-จากเครื่องที่รัน Monitoring Service ให้ตรวจเส้นทางเครือข่าย:
-
-```bash
-curl http://SERVER_IP:9100/metrics
-```
-
-จากนั้นลงทะเบียน Server Asset สร้าง Monitoring Target, Verify scrape URL ที่หน้าเว็บแสดง และเปิด Monitoring
+- [ติดตั้งใหม่บน EC2 Amazon Linux 2023 พร้อม HTTPS](docs/INSTALL_EC2.md)
+- [พัฒนาในเครื่องด้วย Windows PowerShell](docs/DEVELOP_LOCALLY.md)
+- [ติดตั้ง Node Exporter บน Ubuntu/Debian](docs/NODE_EXPORTER_UBUNTU_DEBIAN.md)
 
 ## เครือข่ายและความปลอดภัย
 
@@ -279,22 +158,6 @@ curl http://SERVER_IP:9100/metrics
 - จำกัดการเปิดเผยต่อสาธารณะไว้ที่ Dashboard และทางเข้า API ผ่าน HTTPS ส่วนพอร์ต backend, PostgreSQL, InfluxDB และ RabbitMQ ที่ Compose เปิดไว้ต้องจำกัดตาม environment
 - ตั้ง public URL ให้ตรงกับโดเมนที่ deploy เพื่อให้ลิงก์และ credentialed CORS ทำงานถูกต้อง
 - อย่า commit รหัสผ่าน, JWT secrets, SMTP credentials หรือ project tokens
-
-## Tests และ Builds
-
-รันคำสั่งจากแพ็กเกจที่แก้ เช่น:
-
-```powershell
-# ตัวอย่าง Backend
-npm.cmd --prefix services/monitoring-service test -- --runInBand
-npm.cmd --prefix services/monitoring-service run build
-
-# Frontend
-npm.cmd --prefix apps/web-dashboard run lint
-npm.cmd --prefix apps/web-dashboard run build
-```
-
-Repository มี unit tests หลายส่วน และแต่ละ NestJS service มีโครงทดสอบ end-to-end เบื้องต้น แต่ผล build หรือ scaffold E2E เพียงอย่างเดียวไม่ใช่หลักฐานว่าทุก flow ของระบบผ่าน ต้องทดสอบกรณีใช้งานจริงแยกต่างหาก
 
 ## ความหมายของสถานะสำคัญ
 

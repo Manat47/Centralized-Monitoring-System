@@ -1,4 +1,6 @@
 # Monitoring Service
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 บริการนี้ดูแล Monitoring Targets, การตรวจ Health Check ของแอปพลิเคชัน, Metric Rules, สถานะการประเมิน และการอ่านข้อมูลย้อนหลังแบบ time series ดูภาพรวมระบบใน [README หลัก](../../README.md)
 
@@ -58,6 +60,8 @@ Browser เรียกกลุ่มเส้นทางเหล่านี
 | `ALERTING_SERVICE_URL` | URL ของ Alerting Service สำหรับส่ง Event โดยตรง |
 | `RABBITMQ_URL` | การเชื่อมต่อ RabbitMQ |
 | `RABBITMQ_ALERT_QUEUE`, `RABBITMQ_AUDIT_QUEUE` | คิว Alert และ Audit |
+
+สำหรับเครื่องปลายทาง Ubuntu/Debian ดู [การติดตั้ง Node Exporter](../../docs/NODE_EXPORTER_UBUNTU_DEBIAN.md) และตรวจพอร์ต `9100` จากเครือข่ายของ Monitoring Service
 
 ## พัฒนาและตรวจงาน
 
