@@ -150,8 +150,6 @@ Host port ของ PostgreSQL แต่ละบริการและ Nginx 
 
 ## การตั้งค่า
 
-ไฟล์ที่มีรหัสผ่านและ token จริงไม่ควร commit ขึ้น Git:
-
 | ไฟล์ | ตัวแปรสำคัญ |
 | --- | --- |
 | `infrastructure/.env` | กลุ่ม `*_DB_*` ของฐานข้อมูลทุกบริการ, InfluxDB, RabbitMQ, `INTERNAL_SERVICE_SECRET` และ public URLs |
