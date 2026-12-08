@@ -54,7 +54,7 @@ docker compose version
 ## 2. Clone โปรเจกต์
 
 ~~~bash
-https://github.com/Manat47/Centralized-Monitoring-System.git
+git clone https://github.com/Manat47/Centralized-Monitoring-System.git
 cd Centralized-Monitoring-System
 ~~~
 
@@ -268,7 +268,7 @@ curl -fsS https://centralized-monitoring.duckdns.org/api/metrics | head
 
 HTTP ควร redirect ไป HTTPS; `/health` ยืนยันเพียงว่า **Nginx** ตอบ ส่วน `/api/metrics` ตรวจทางผ่าน Dashboard → Gateway เพิ่ม จากนั้นเปิด `https://centralized-monitoring.duckdns.org/login` และล็อกอินด้วยแอดมินที่สร้างไว้ ตรวจ Dashboard และทดลองสร้าง Asset/Monitoring Target ตามงานที่จะใช้จริง การเปิดหน้า Login ได้อย่างเดียวไม่ยืนยันว่าทุกบริการพร้อม
 
-ถ้าจะเก็บ metrics ของ Linux เครื่องอื่น ให้ติดตั้ง Node Exporter บน **เครื่องปลายทาง** ตาม [README ส่วนเชื่อมต่อ Linux Server](../README.md#เชื่อมต่อ-linux-server) แล้วให้ Monitoring Service เข้าถึง TCP 9100 ผ่าน private network หรือ VPN
+ถ้าจะเก็บ metrics ของ Linux เครื่องอื่น ให้ติดตั้ง Node Exporter บน **เครื่องปลายทาง** ตาม [README ส่วนเชื่อมต่อ Linux Server](NODE_EXPORTER_UBUNTU_DEBIAN.md) แล้วให้ Monitoring Service เข้าถึง TCP 9100 ผ่าน private network หรือ VPN
 
 ## เปลี่ยนโดเมน
 

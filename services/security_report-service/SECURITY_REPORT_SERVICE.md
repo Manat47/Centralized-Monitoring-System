@@ -1,4 +1,6 @@
 # Security and Report Service
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 บริการนี้ดูแล Audit Logs ที่บันทึกการดำเนินงาน และรายงาน Monitoring ที่สร้างเป็น PDF ชื่อโฟลเดอร์ยังเป็น `security_report-service` เพื่อความเข้ากันได้ ดูภาพรวมระบบใน [README หลัก](../../README.md)
 
@@ -55,7 +57,9 @@ Dashboard เรียกผ่าน `/api/audit-logs` และ `/api/reports`
 | `REPORT_TEMPLATE_PATH` | ตำแหน่งแม่แบบ DOCX; ค่าเริ่มต้น `templates/monitoring-report-template.docx` |
 | `REPORT_TEMPLATE_VERSION` | เวอร์ชันแม่แบบที่เก็บกับ metadata |
 
-Docker เก็บ PDF ใน volume `report_storage`
+Docker image ของบริการนี้ติดตั้ง LibreOffice แล้ว; หากรันด้วย `npm run start:dev` นอก Docker ต้องติดตั้ง LibreOffice บน host เอง Docker เก็บ PDF ใน volume `report_storage`
+
+`POST /reports/generate` ตอบ `202` เพื่อรับงานก่อน PDF เสร็จ ให้ตรวจสถานะด้วย `GET /reports/:id` แล้วจึงดาวน์โหลดเมื่อสร้างสำเร็จ
 
 ## พัฒนาและตรวจงาน
 

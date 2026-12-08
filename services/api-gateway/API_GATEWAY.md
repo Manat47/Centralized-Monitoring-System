@@ -1,4 +1,6 @@
 # API Gateway
+> หน้านี้อธิบายบริการนี้สำหรับผู้พัฒนา หากต้องการติดตั้งทั้งระบบให้เลือก [คู่มือ EC2](../../docs/INSTALL_EC2.md) หรือ [คู่มือพัฒนาในเครื่อง](../../docs/DEVELOP_LOCALLY.md) ก่อน
+
 
 API Gateway เป็นจุดรับคำขอจากเว็บของระบบ Centralized Monitoring ตรวจ access token และสิทธิ์ ส่งคำขอไปยังบริการเจ้าของข้อมูล และรวมข้อมูลที่ต้องใช้จากหลายบริการ ดูสถาปัตยกรรมและการเริ่ม stack ใน [README หลัก](../../README.md)
 
@@ -45,6 +47,8 @@ Login, refresh, logout, invitation validation/acceptance, `POST /api/ingest/logs
 | `REDIS_URL` | Redis สำหรับจำกัดอัตราคำขอ Log Ingest |
 | `LOG_RATE_LIMIT_RPM` | ขีดจำกัดคำขอ Log Ingest ต่อนาที |
 | `INTERNAL_SERVICE_SECRET` | Secret ที่ใช้ส่งคำขอไปยัง API ภายใน |
+
+เมื่อรันด้วย Compose ค่า `FRONTEND_URL` ของ Gateway มาจาก `DASHBOARD_PUBLIC_URL` ใน `infrastructure/.env` และใช้กำหนด credentialed CORS; ตั้งให้ตรงกับ origin ของเว็บ ค่า `JWT_ACCESS_SECRET` ใน Gateway และ Auth ต้องตรงกันเสมอ
 
 ## พัฒนาและตรวจงาน
 
